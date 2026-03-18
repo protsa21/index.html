@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eid OT Pay Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f12;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: #262c3d;
+    --accent: #4af0a0;
+    --accent2: #f0c44a;
+    --accent3: #4a9ef0;
+    --muted: #6b7394;
+    --text: #e8eaf2;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 36px 20px 60px;
+    background-image:
+      radial-gradient(ellipse at 15% 10%, rgba(74,240,160,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 85%, rgba(74,158,240,0.04) 0%, transparent 50%);
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+
+  header { margin-bottom: 36px; padding-left: 20px; border-left: 3px solid var(--accent); }
+  .header-tag { font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 6px; }
+  header h1 { font-size: 26px; font-weight: 600; }
+  header p { color: var(--muted); font-size: 13px; font-family: var(--mono); margin-top: 4px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; margin-bottom: 18px; }
+  .card-label { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+  .card-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .type-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 16px 14px; cursor: pointer; transition: all 0.15s; text-align: left; }
+  .type-btn:hover { border-color: rgba(74,240,160,0.5); background: rgba(74,240,160,0.04); }
+  .type-btn.active { border-color: var(--accent); background: rgba(74,240,160,0.07); }
+  .type-btn.active .type-name { color: var(--accent); }
+  .type-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .type-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+  .name-search-wrap { position: relative; margin-bottom: 10px; }
+  .name-search { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 11px 16px; color: var(--text); font-family: var(--sans); font-size: 14px; outline: none; transition: border-color 0.15s; }
+  .name-search:focus { border-color: var(--accent); }
+  .name-search::placeholder { color: var(--muted); }
+  .name-list { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; max-height: 200px; overflow-y: auto; display: none; }
+  .name-list.open { display: block; }
+  .name-option { padding: 10px 16px; cursor: pointer; font-size: 13px; border-bottom: 1px solid rgba(38,44,61,0.5); transition: background 0.1s; }
+  .name-option:last-child { border-bottom: none; }
+  .name-option:hover { background: rgba(74,240,160,0.06); color: var(--accent); }
+  .name-option.selected { color: var(--accent); background: rgba(74,240,160,0.06); }
+  .selected-name-tag { display: inline-flex; align-items: center; gap: 8px; background: rgba(74,240,160,0.1); border: 1px solid rgba(74,240,160,0.3); color: var(--accent); border-radius: 4px; padding: 6px 12px; font-family: var(--mono); font-size: 12px; margin-top: 8px; }
+  .clear-name { cursor: pointer; opacity: 0.6; font-size: 14px; line-height: 1; }
+  .clear-name:hover { opacity: 1; }
+
+  .salary-row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+  .input-group { flex: 1; min-width: 160px; }
+  .input-group label { display: block; font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .salary-input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 11px 16px; color: var(--text); font-family: var(--mono); font-size: 16px; outline: none; transition: border-color 0.15s; }
+  .salary-input:focus { border-color: var(--accent2); }
+  .salary-input::placeholder { color: var(--muted); }
+  .hourly-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 11px 16px; min-width: 200px; }
+  .hourly-box .lbl { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .hourly-box .val { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--accent2); }
+
+  .results-table { width: 100%; border-collapse: collapse; }
+  .results-table th { font-family: var(--mono); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  .results-table th:last-child { text-align: right; }
+  .results-table td { padding: 12px 12px; font-size: 13px; border-bottom: 1px solid rgba(38,44,61,0.4); vertical-align: middle; }
+  .results-table tr:last-child td { border-bottom: none; }
+  .results-table tr:hover td { background: rgba(255,255,255,0.015); }
+  .day-cell { font-family: var(--mono); font-size: 12px; font-weight: 500; }
+  .hours-cell { font-family: var(--mono); color: var(--muted); font-size: 12px; }
+  .ot-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.5px; }
+  .ot-eid { background: rgba(240,196,74,0.12); color: var(--accent2); border: 1px solid rgba(240,196,74,0.25); }
+  .ot-govt { background: rgba(74,158,240,0.12); color: var(--accent3); border: 1px solid rgba(74,158,240,0.25); }
+  .ot-none { background: rgba(107,115,148,0.12); color: var(--muted); border: 1px solid rgba(107,115,148,0.2); }
+  .pay-cell { font-family: var(--mono); font-size: 13px; font-weight: 600; text-align: right; }
+  .pay-cell.eid { color: var(--accent2); }
+  .pay-cell.govt { color: var(--accent3); }
+  .pay-cell.none { color: var(--muted); }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .sum-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 16px; }
+  .sum-box .sum-lbl { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .sum-box .sum-val { font-family: var(--mono); font-size: 20px; font-weight: 600; }
+  .sum-box.eid .sum-val { color: var(--accent2); }
+  .sum-box.govt .sum-val { color: var(--accent3); }
+  .sum-box.total .sum-val { color: var(--accent); }
+
+  .total-bar { background: linear-gradient(135deg, rgba(74,240,160,0.09), rgba(74,158,240,0.07)); border: 1px solid rgba(74,240,160,0.22); border-radius: 8px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .total-bar .tl { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+  .total-bar .tl-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .total-bar .ta { font-family: var(--mono); font-size: 34px; font-weight: 600; color: var(--accent); }
+
+  .formula-note { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 12px 16px; font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.9; margin-top: 14px; }
+  .formula-note span { color: var(--accent2); }
+
+  @media (max-width: 580px) {
+    .type-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .salary-row { flex-direction: column; }
+    .total-bar { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-tag">Eid Ul Fitr 2026</div>
+    <h1>OT Pay Calculator</h1>
+    <p>Mar 17–23, 2026 &nbsp;·&nbsp; EID: Mar 20–22 &nbsp;·&nbsp; GOVT Holiday: Mar 17–19 &amp; 23</p>
+  </header>
+
+  <div class="card">
+    <div class="card-label">01 — Agent Type</div>
+    <div class="type-grid">
+      <button class="type-btn" onclick="selectType('ve')" id="btn-ve">
+        <div class="type-name">VE Live Chat</div>
+        <div class="type-meta">Virtual Executive<br>5hr shift · 110 std hrs</div>
+      </button>
+      <button class="type-btn" onclick="selectType('ft')" id="btn-ft">
+        <div class="type-name">Full-Time Agent</div>
+        <div class="type-meta">Executive / Sr. Exec<br>9hr shift · 198 std hrs</div>
+      </button>
+      <button class="type-btn" onclick="selectType('ve_pstf')" id="btn-ve_pstf">
+        <div class="type-name">VE PSTF</div>
+        <div class="type-meta">Virtual Exec (PSTF)<br>8hr shift · 176 std hrs</div>
+      </button>
+    </div>
+  </div>
+
+  <div class="card" id="card-name" style="display:none">
+    <div class="card-label">02 — Select Name</div>
+    <div class="name-search-wrap">
+      <input type="text" class="name-search" id="nameSearch" placeholder="Type to search..." oninput="filterNames()" onfocus="openDropdown()" autocomplete="off">
+    </div>
+    <div class="name-list" id="nameList"></div>
+    <div id="selectedNameTag"></div>
+  </div>
+
+  <div class="card" id="card-salary" style="display:none">
+    <div class="card-label">03 — Basic Salary</div>
+    <div class="salary-row">
+      <div class="input-group">
+        <label>Basic Salary (BDT)</label>
+        <input type="number" class="salary-input" id="salaryInput" placeholder="e.g. 7500" oninput="calculate()" min="0">
+      </div>
+      <div class="hourly-box">
+        <div class="lbl">Hourly Rate (Salary ÷ Std Hrs)</div>
+        <div class="val" id="hourlyRate">—</div>
+      </div>
+    </div>
+    <div class="formula-note" id="formulaNote">Select agent type and enter salary to see formula.</div>
+  </div>
+
+  <div class="card" id="card-results" style="display:none">
+    <div class="card-label">04 — OT Breakdown</div>
+    <div id="resultsContent"></div>
+  </div>
+
+  <div class="card" id="card-summary" style="display:none">
+    <div class="card-label">05 — Summary</div>
+    <div class="summary-grid">
+      <div class="sum-box eid">
+        <div class="sum-lbl">EID Day OT (×4)</div>
+        <div class="sum-val" id="sumEid">৳0</div>
+      </div>
+      <div class="sum-box govt">
+        <div class="sum-lbl">Govt Holiday OT (×2.5)</div>
+        <div class="sum-val" id="sumGovt">৳0</div>
+      </div>
+      <div class="sum-box total">
+        <div class="sum-lbl">Total OT Hours</div>
+        <div class="sum-val" id="sumHours">0 hrs</div>
+      </div>
+    </div>
+    <div class="total-bar">
+      <div>
+        <div class="tl">Total OT Pay</div>
+        <div class="tl-sub" id="totalSubtext">—</div>
+      </div>
+      <div class="ta" id="totalPay">৳0.00</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const AGENT_DATA = {"ve_names":["Afifa Islam Fiha","Al-Zawad Islam Shadman","Ashika Rahman","Elias Arman Bappi","Kamrul Hasan Sakib","Lamira Ajrin","MD Khalid Hasan","Mainuzzaman Tarek","Maymona Ameen Kotwal Sidrah","Md Farhan Taher Oishik","Md. Sadman","Mehedi Hasan Sany","Nushrat Hasan","Nusrat Jahan Bidhe","Prottoy Saha","Rajeen Morshed Fida","Riad Hasan Munsi","Rifa Shadia Islam Prova","Samiul Sakib Rafin","Shazid Hossain","Sheikh Sajid Hasnain","Showmik Gaznabi","Tazwar Fardous","Umme Salma Jui","Zawad Zarir Pasha"],"ft_names":["Abdullah Al Jubair","Abidur Rahman","Abishek Sasikumar","Ashraful Islam","Ashraful Zannat","Asif Hasan Abir","Azmaan Farzan","Chowdhury Zayed Hyder","Darren Perera","Faiyaz Muhtasim Ahmed","Fatin Farhan Juboraj","Galib Hasan Nizum","Hasebul Hossain Prantik","Jerin Tasneem Prova","M I Fahim Alam","MD Nayeem Hossain","MD. OBAIDUR RAHMAN DIP","Mahathir Pablo Uday","Marzahan Binte Sarker","Matheesha Aswella","Md. M Z Mahiuddin Shameem","Md. Rafi Hasan","Md. Rakib Hossain","Md. Rawnak Islam","Md. Tanjin ul Hoque","Md. Zunaid","Meshak Abedin","Mishelle Fernando","Mobasshira Islam","Momen Hossain","Nadia Muslim","Nuhash Rose Dhrubo","Pingkon Augustine Rozario","Prince Zakaria","Rabit Al Hassan","Rafi Bin Zahid","Rahat Rafsan","Raiyan Intesar Anabil Talukder","Raiyan Ramim","Rakibul Hasan Remon","Raqibul Islam","Rayan Alahakoon","Reyashad Ahamed Shanto","Rizny Azmy","Robiul Hassan Labib","Rumanta Hossain Mow","Ryan Patternot","Sadman Islam Hridoy","Sadman Sakib Ayon","Samik Ahmed Eshti","Samy Shams Sajid","Sana Amin Kotwal","Sayema Nawshin Rahman Aroni","Seleena Leard","Shadrach Jayasinghe","Shadrib Hasan Anik","Sheikh Shahariar Shohag","Sithil Waduge","TARIQUL ISLAM","Tahseen Tayeb Kabir","Zuhra Mahjabin Sristy"],"ve_pstf_names":["Nasif Ul Islam"],"agent_hours":{"Shadrach Jayasinghe":{"2026-03-17":10,"2026-03-18":10,"2026-03-19":10,"2026-03-20":10,"2026-03-21":0,"2026-03-22":0,"2026-03-23":10},"Darren Perera":{"2026-03-17":7,"2026-03-18":9,"2026-03-19":9,"2026-03-20":9,"2026-03-21":0,"2026-03-22":0,"2026-03-23":9},"Mishelle Fernando":{"2026-03-17":7,"2026-03-18":9,"2026-03-19":9,"2026-03-20":9,"2026-03-21":0,"2026-03-22":0,"2026-03-23":9},"Rayan Alahakoon":{"2026-03-17":7,"2026-03-18":9,"2026-03-19":9,"2026-03-20":9,"2026-03-21":0,"2026-03-22":0,"2026-03-23":9},"Ryan Patternot":{"2026-03-17":7,"2026-03-18":9,"2026-03-19":9,"2026-03-20":9,"2026-03-21":0,"2026-03-22":0,"2026-03-23":9},"Sithil Waduge":{"2026-03-17":7,"2026-03-18":9,"2026-03-19":9,"2026-03-20":9,"2026-03-21":0,"2026-03-22":0,"2026-03-23":9},"Matheesha Aswella":{"2026-03-17":7,"2026-03-18":9,"2026-03-19":9,"2026-03-20":9,"2026-03-21":0,"2026-03-22":0,"2026-03-23":9},"Ashraful Zannat":{"2026-03-17":1,"2026-03-18":0,"2026-03-19":0,"2026-03-20":0,"2026-03-21":0,"2026-03-22":0,"2026-03-23":0},"Marzahan Binte Sarker":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":5,"2026-03-20":11,"2026-03-21":8,"2026-03-22":7,"2026-03-23":7},"Md. Zunaid":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":3,"2026-03-20":4,"2026-03-21":0,"2026-03-22":0,"2026-03-23":4},"Rakibul Hasan Remon":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":5,"2026-03-20":5,"2026-03-21":6,"2026-03-22":5,"2026-03-23":7},"Raqibul Islam":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":7,"2026-03-20":5,"2026-03-21":9,"2026-03-22":8,"2026-03-23":6},"Rumanta Hossain Mow":{"2026-03-17":0,"2026-03-18":0,"2026-03-19":0,"2026-03-20":0,"2026-03-21":0,"2026-03-22":0,"2026-03-23":0},"Hasebul Hossain Prantik":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":10,"2026-03-20":11,"2026-03-21":4,"2026-03-22":10,"2026-03-23":10},"Mahathir Pablo Uday":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":10,"2026-03-20":11,"2026-03-21":0,"2026-03-22":9,"2026-03-23":10},"Md. Rawnak Islam":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":3,"2026-03-20":3,"2026-03-21":0,"2026-03-22":2,"2026-03-23":3},"Sayema Nawshin Rahman Aroni":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":9,"2026-03-20":9,"2026-03-21":6,"2026-03-22":0,"2026-03-23":8},"Raiyan Ramim":{"2026-03-17":8,"2026-03-18":10,"2026-03-19":9,"2026-03-20":10,"2026-03-21":10,"2026-03-22":10,"2026-03-23":11},"Reyashad Ahamed Shanto":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":10,"2026-03-20":10,"2026-03-21":9,"2026-03-22":10,"2026-03-23":10},"Robiul Hassan Labib":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":10,"2026-03-20":8,"2026-03-21":6,"2026-03-22":6,"2026-03-23":10},"Samik Ahmed Eshti":{"2026-03-17":4,"2026-03-18":8,"2026-03-19":5,"2026-03-20":4,"2026-03-21":6,"2026-03-22":7,"2026-03-23":0},"Samy Shams Sajid":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":10,"2026-03-20":10,"2026-03-21":3,"2026-03-22":3,"2026-03-23":0},"Tahseen Tayeb Kabir":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":0,"2026-03-20":0,"2026-03-21":0,"2026-03-22":0,"2026-03-23":0},"Zuhra Mahjabin Sristy":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":6,"2026-03-20":6,"2026-03-21":3,"2026-03-22":6,"2026-03-23":9},"Ashika Rahman":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":10,"2026-03-20":9,"2026-03-21":6,"2026-03-22":0,"2026-03-23":8},"Elias Arman Bappi":{"2026-03-17":10,"2026-03-18":5,"2026-03-19":10,"2026-03-20":11,"2026-03-21":4,"2026-03-22":4,"2026-03-23":10},"Mainuzzaman Tarek":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":10,"2026-03-20":9,"2026-03-21":7,"2026-03-22":0,"2026-03-23":10},"Nushrat Hasan":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":5,"2026-03-20":5,"2026-03-21":5,"2026-03-22":6,"2026-03-23":0},"Nusrat Jahan Bidhe":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":9,"2026-03-20":8,"2026-03-21":7,"2026-03-22":3,"2026-03-23":8},"Riad Hasan Munsi":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":5,"2026-03-20":5,"2026-03-21":3,"2026-03-22":2,"2026-03-23":7},"Shazid Hossain":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":7,"2026-03-20":7,"2026-03-21":3,"2026-03-22":6,"2026-03-23":5},"Showmik Gaznabi":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":3,"2026-03-20":0,"2026-03-21":0,"2026-03-22":0,"2026-03-23":0},"Umme Salma Jui":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":4,"2026-03-20":3,"2026-03-21":3,"2026-03-22":0,"2026-03-23":9},"Abdullah Al Jubair":{"2026-03-17":9,"2026-03-18":8,"2026-03-19":5,"2026-03-20":0,"2026-03-21":3,"2026-03-22":0,"2026-03-23":7},"Ashraful Islam":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":8,"2026-03-20":4,"2026-03-21":6,"2026-03-22":2,"2026-03-23":0},"Chowdhury Zayed Hyder":{"2026-03-17":10,"2026-03-18":8,"2026-03-19":5,"2026-03-20":9,"2026-03-21":4,"2026-03-22":9,"2026-03-23":0},"Fatin Farhan Juboraj":{"2026-03-17":9,"2026-03-18":8,"2026-03-19":7,"2026-03-20":7,"2026-03-21":3,"2026-03-22":0,"2026-03-23":4},"MD. OBAIDUR RAHMAN DIP":{"2026-03-17":0,"2026-03-18":8,"2026-03-19":0,"2026-03-20":4,"2026-03-21":3,"2026-03-22":0,"2026-03-23":0},"Md. Rafi Hasan":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":9,"2026-03-20":8,"2026-03-21":5,"2026-03-22":9,"2026-03-23":9},"Rabit Al Hassan":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":3,"2026-03-20":3,"2026-03-21":0,"2026-03-22":2,"2026-03-23":4},"Rafi Bin Zahid":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":9,"2026-03-20":11,"2026-03-21":3,"2026-03-22":9,"2026-03-23":9},"Rahat Rafsan":{"2026-03-17":8,"2026-03-18":0,"2026-03-19":3,"2026-03-20":9,"2026-03-21":6,"2026-03-22":6,"2026-03-23":8},"TARIQUL ISLAM":{"2026-03-17":0,"2026-03-18":8,"2026-03-19":8,"2026-03-20":8,"2026-03-21":4,"2026-03-22":4,"2026-03-23":8},"Raiyan Intesar Anabil Talukder":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":4,"2026-03-20":9,"2026-03-21":3,"2026-03-22":4,"2026-03-23":8},"Seleena Leard":{"2026-03-17":10,"2026-03-18":10,"2026-03-19":10,"2026-03-20":10,"2026-03-21":0,"2026-03-22":0,"2026-03-23":10},"Azmaan Farzan":{"2026-03-17":10,"2026-03-18":10,"2026-03-19":0,"2026-03-20":10,"2026-03-21":0,"2026-03-22":0,"2026-03-23":10},"Rizny Azmy":{"2026-03-17":7,"2026-03-18":9,"2026-03-19":9,"2026-03-20":9,"2026-03-21":0,"2026-03-22":0,"2026-03-23":9},"Abishek Sasikumar":{"2026-03-17":7,"2026-03-18":9,"2026-03-19":9,"2026-03-20":9,"2026-03-21":0,"2026-03-22":0,"2026-03-23":9},"Abidur Rahman":{"2026-03-17":0,"2026-03-18":8,"2026-03-19":10,"2026-03-20":10,"2026-03-21":10,"2026-03-22":10,"2026-03-23":10},"Mobasshira Islam":{"2026-03-17":8,"2026-03-18":7,"2026-03-19":3,"2026-03-20":3,"2026-03-21":4,"2026-03-22":3,"2026-03-23":3},"Pingkon Augustine Rozario":{"2026-03-17":8,"2026-03-18":7,"2026-03-19":0,"2026-03-20":0,"2026-03-21":0,"2026-03-22":0,"2026-03-23":0},"Meshak Abedin":{"2026-03-17":0,"2026-03-18":0,"2026-03-19":9,"2026-03-20":9,"2026-03-21":8,"2026-03-22":10,"2026-03-23":9},"Prince Zakaria":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":10,"2026-03-20":9,"2026-03-21":10,"2026-03-22":9,"2026-03-23":9},"Shadrib Hasan Anik":{"2026-03-17":8,"2026-03-18":0,"2026-03-19":10,"2026-03-20":10,"2026-03-21":10,"2026-03-22":11,"2026-03-23":10},"Md. Tanjin ul Hoque":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":8,"2026-03-20":7,"2026-03-21":8,"2026-03-22":0,"2026-03-23":0},"MD Khalid Hasan":{"2026-03-17":6,"2026-03-18":5,"2026-03-19":3,"2026-03-20":3,"2026-03-21":3,"2026-03-22":0,"2026-03-23":0},"Rifa Shadia Islam Prova":{"2026-03-17":6,"2026-03-18":5,"2026-03-19":10,"2026-03-20":7,"2026-03-21":10,"2026-03-22":8,"2026-03-23":10},"Samiul Sakib Rafin":{"2026-03-17":6,"2026-03-18":5,"2026-03-19":5,"2026-03-20":1,"2026-03-21":0,"2026-03-22":5,"2026-03-23":6},"Al-Zawad Islam Shadman":{"2026-03-17":6,"2026-03-18":5,"2026-03-19":10,"2026-03-20":10,"2026-03-21":10,"2026-03-22":10,"2026-03-23":10},"Rajeen Morshed Fida":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":4,"2026-03-20":5,"2026-03-21":6,"2026-03-22":4,"2026-03-23":0},"Afifa Islam Fiha":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":10,"2026-03-20":10,"2026-03-21":9,"2026-03-22":10,"2026-03-23":9},"Md. Sadman":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":6,"2026-03-20":0,"2026-03-21":0,"2026-03-22":6,"2026-03-23":8},"Md Farhan Taher Oishik":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":9,"2026-03-20":9,"2026-03-21":9,"2026-03-22":9,"2026-03-23":9},"Sheikh Sajid Hasnain":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":7,"2026-03-20":5,"2026-03-21":3,"2026-03-22":7,"2026-03-23":7},"Jerin Tasneem Prova":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":6,"2026-03-20":5,"2026-03-21":5,"2026-03-22":6,"2026-03-23":6},"Faiyaz Muhtasim Ahmed":{"2026-03-17":9,"2026-03-18":8,"2026-03-19":5,"2026-03-20":5,"2026-03-21":5,"2026-03-22":5,"2026-03-23":5},"Md. M Z Mahiuddin Shameem":{"2026-03-17":0,"2026-03-18":8,"2026-03-19":9,"2026-03-20":0,"2026-03-21":0,"2026-03-22":9,"2026-03-23":8},"Md. Rakib Hossain":{"2026-03-17":9,"2026-03-18":8,"2026-03-19":0,"2026-03-20":0,"2026-03-21":0,"2026-03-22":0,"2026-03-23":0},"M I Fahim Alam":{"2026-03-17":0,"2026-03-18":9,"2026-03-19":7,"2026-03-20":8,"2026-03-21":9,"2026-03-22":8,"2026-03-23":5},"Sheikh Shahariar Shohag":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":9,"2026-03-20":9,"2026-03-21":10,"2026-03-22":5,"2026-03-23":11},"MD Nayeem Hossain":{"2026-03-17":8,"2026-03-18":0,"2026-03-19":10,"2026-03-20":10,"2026-03-21":10,"2026-03-22":10,"2026-03-23":10},"Nasif Ul Islam":{"2026-03-17":7,"2026-03-18":9,"2026-03-19":7,"2026-03-20":9,"2026-03-21":8,"2026-03-22":7,"2026-03-23":9},"Nadia Muslim":{"2026-03-17":8,"2026-03-18":6,"2026-03-19":10,"2026-03-20":10,"2026-03-21":10,"2026-03-22":5,"2026-03-23":10},"Nuhash Rose Dhrubo":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":0,"2026-03-20":0,"2026-03-21":0,"2026-03-22":0,"2026-03-23":0},"Sadman Islam Hridoy":{"2026-03-17":8,"2026-03-18":10,"2026-03-19":5,"2026-03-20":0,"2026-03-21":0,"2026-03-22":0,"2026-03-23":9},"Sadman Sakib Ayon":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":10,"2026-03-20":10,"2026-03-21":0,"2026-03-22":10,"2026-03-23":0},"Asif Hasan Abir":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":10,"2026-03-20":7,"2026-03-21":7,"2026-03-22":10,"2026-03-23":10},"Galib Hasan Nizum":{"2026-03-17":0,"2026-03-18":0,"2026-03-19":10,"2026-03-20":10,"2026-03-21":10,"2026-03-22":10,"2026-03-23":10},"Momen Hossain":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":8,"2026-03-20":10,"2026-03-21":10,"2026-03-22":10,"2026-03-23":10},"Sana Amin Kotwal":{"2026-03-17":8,"2026-03-18":8,"2026-03-19":0,"2026-03-20":0,"2026-03-21":0,"2026-03-22":0,"2026-03-23":0},"Kamrul Hasan Sakib":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":6,"2026-03-20":10,"2026-03-21":10,"2026-03-22":7,"2026-03-23":9},"Lamira Ajrin":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":10,"2026-03-20":10,"2026-03-21":10,"2026-03-22":10,"2026-03-23":8},"Maymona Ameen Kotwal Sidrah":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":0,"2026-03-20":0,"2026-03-21":0,"2026-03-22":0,"2026-03-23":0},"Mehedi Hasan Sany":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":9,"2026-03-20":10,"2026-03-21":8,"2026-03-22":8,"2026-03-23":10},"Prottoy Saha":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":10,"2026-03-20":10,"2026-03-21":10,"2026-03-22":9,"2026-03-23":10},"Tazwar Fardous":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":5,"2026-03-20":9,"2026-03-21":10,"2026-03-22":10,"2026-03-23":11},"Zawad Zarir Pasha":{"2026-03-17":5,"2026-03-18":5,"2026-03-19":7,"2026-03-20":6,"2026-03-21":0,"2026-03-22":0,"2026-03-23":9}}};
+
+const SCHEDULE = [
+  { date: '2026-03-17', label: 'Tue, Mar 17', type: 'govt' },
+  { date: '2026-03-18', label: 'Wed, Mar 18', type: 'govt' },
+  { date: '2026-03-19', label: 'Thu, Mar 19', type: 'govt' },
+  { date: '2026-03-20', label: 'Fri, Mar 20 (EID)', type: 'eid' },
+  { date: '2026-03-21', label: 'Sat, Mar 21 (EID)', type: 'eid' },
+  { date: '2026-03-22', label: 'Sun, Mar 22 (EID)', type: 'eid' },
+  { date: '2026-03-23', label: 'Mon, Mar 23', type: 'govt' },
+];
+
+const TYPE_CONFIG = {
+  ve:      { stdHours: 110, label: 'VE Live Chat' },
+  ft:      { stdHours: 198, label: 'Full-Time Agent' },
+  ve_pstf: { stdHours: 176, label: 'VE PSTF' },
+};
+
+let selectedType = null, selectedName = null;
+
+function selectType(type) {
+  selectedType = type;
+  selectedName = null;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + type).classList.add('active');
+  const names = type === 've' ? AGENT_DATA.ve_names : type === 'ft' ? AGENT_DATA.ft_names : AGENT_DATA.ve_pstf_names;
+  renderNameList(names, '');
+  document.getElementById('nameSearch').value = '';
+  document.getElementById('selectedNameTag').innerHTML = '';
+  document.getElementById('card-name').style.display = 'block';
+  document.getElementById('card-salary').style.display = 'none';
+  document.getElementById('card-results').style.display = 'none';
+  document.getElementById('card-summary').style.display = 'none';
+}
+
+function getNames() {
+  if (!selectedType) return [];
+  return selectedType === 've' ? AGENT_DATA.ve_names : selectedType === 'ft' ? AGENT_DATA.ft_names : AGENT_DATA.ve_pstf_names;
+}
+
+function renderNameList(names, filter) {
+  const list = document.getElementById('nameList');
+  const filtered = names.filter(n => n.toLowerCase().includes(filter.toLowerCase()));
+  list.innerHTML = filtered.map(n =>
+    `<div class="name-option${n === selectedName ? ' selected' : ''}" onclick="pickName('${n.replace(/'/g, "\\'")}')">${n}</div>`
+  ).join('');
+}
+
+function filterNames() {
+  renderNameList(getNames(), document.getElementById('nameSearch').value);
+  document.getElementById('nameList').classList.add('open');
+}
+
+function openDropdown() {
+  renderNameList(getNames(), document.getElementById('nameSearch').value);
+  document.getElementById('nameList').classList.add('open');
+}
+
+function pickName(name) {
+  selectedName = name;
+  document.getElementById('nameSearch').value = '';
+  document.getElementById('nameList').classList.remove('open');
+  document.getElementById('selectedNameTag').innerHTML =
+    `<div class="selected-name-tag">✓ ${name} <span class="clear-name" onclick="clearName()">×</span></div>`;
+  document.getElementById('card-salary').style.display = 'block';
+  updateFormulaNote();
+  calculate();
+}
+
+function clearName() {
+  selectedName = null;
+  document.getElementById('selectedNameTag').innerHTML = '';
+  document.getElementById('nameSearch').value = '';
+  document.getElementById('card-results').style.display = 'none';
+  document.getElementById('card-summary').style.display = 'none';
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('#card-name')) document.getElementById('nameList').classList.remove('open');
+});
+
+function updateFormulaNote() {
+  if (!selectedType) return;
+  const cfg = TYPE_CONFIG[selectedType];
+  const salary = parseFloat(document.getElementById('salaryInput').value) || 0;
+  const hr = salary > 0 ? (salary / 2 / cfg.stdHours) : 0;
+  document.getElementById('formulaNote').innerHTML =
+    `Hourly Rate = Salary ÷ ${cfg.stdHours} std hrs` +
+    (salary > 0 ? ` = <span>${salary.toLocaleString()} ÷ ${cfg.stdHours} = ${(salary / cfg.stdHours).toFixed(4)} BDT/hr</span>` : '') +
+    `<br>EID Day OT &nbsp;&nbsp;&nbsp;&nbsp;= Hourly Rate × Hours × 4` +
+    `<br>Govt Holiday OT = Hourly Rate × Hours × 2.5`;
+}
+
+function calculate() {
+  if (!selectedType || !selectedName) return;
+  const salary = parseFloat(document.getElementById('salaryInput').value);
+  if (!salary || salary <= 0) { document.getElementById('hourlyRate').textContent = '—'; return; }
+
+  const cfg = TYPE_CONFIG[selectedType];
+  const hourlyRate = salary / cfg.stdHours;
+  document.getElementById('hourlyRate').textContent = '৳' + hourlyRate.toFixed(4);
+  updateFormulaNote();
+
+  const agentHours = AGENT_DATA.agent_hours[selectedName] || {};
+  let totalEidPay = 0, totalGovtPay = 0, totalHours = 0;
+  let rows = '';
+
+  SCHEDULE.forEach(day => {
+    const hrs = agentHours[day.date] || 0;
+    const mult = day.type === 'eid' ? 4 : 2.5;
+    const pay = hourlyRate * hrs * mult;
+    totalHours += hrs;
+    if (day.type === 'eid') totalEidPay += pay; else totalGovtPay += pay;
+
+    const bc = hrs === 0 ? 'ot-none' : (day.type === 'eid' ? 'ot-eid' : 'ot-govt');
+    const bl = hrs === 0 ? 'OFF' : (day.type === 'eid' ? 'EID ×4' : 'GOVT ×2.5');
+    const pc = hrs === 0 ? 'none' : day.type;
+
+    rows += `<tr>
+      <td class="day-cell">${day.label}</td>
+      <td class="hours-cell">${hrs} hr${hrs !== 1 ? 's' : ''}</td>
+      <td><span class="ot-badge ${bc}">${bl}</span></td>
+      <td class="pay-cell ${pc}">${hrs === 0 ? '—' : '৳' + pay.toFixed(2)}</td>
+    </tr>`;
+  });
+
+  document.getElementById('resultsContent').innerHTML = `
+    <table class="results-table">
+      <thead><tr>
+        <th>Date</th><th>Hours</th><th>OT Type</th><th style="text-align:right">Pay (BDT)</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+  document.getElementById('sumEid').textContent = '৳' + totalEidPay.toFixed(2);
+  document.getElementById('sumGovt').textContent = '৳' + totalGovtPay.toFixed(2);
+  document.getElementById('sumHours').textContent = totalHours + ' hrs';
+  document.getElementById('totalPay').textContent = '৳' + (totalEidPay + totalGovtPay).toFixed(2);
+  document.getElementById('totalSubtext').textContent = `${selectedName} · ${cfg.label} · ৳${salary.toLocaleString()} salary`;
+  document.getElementById('card-results').style.display = 'block';
+  document.getElementById('card-summary').style.display = 'block';
+}
+</script>
+</body>
+</html>
